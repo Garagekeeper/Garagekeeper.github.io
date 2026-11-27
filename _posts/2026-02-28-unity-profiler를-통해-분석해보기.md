@@ -1,4 +1,4 @@
-﻿---
+---
 title: "[Unity] Profiler를 통해 분석해보기"
 date: 2026-02-28 01:30:22 +0900
 description: ""
@@ -15,13 +15,13 @@ mermaid: true
 
 <br>
 
-![ProfilerExample](/assets/img/ProfilerExample.png)
+![ProfilerExample](/assets/img/unity-profiler/ProfilerExample.png)
 <p align="center">
   <span>빌드된 게임의 프로파일링을 하는 장면</span>
 </p>
 <br>
 
-![ProfilerExample](/assets/img/ProfilerExample2.png)
+![ProfilerExample](/assets/img/unity-profiler/ProfilerExample2.png)
 <p align="center">
   <span>프로파일러 화면, 어떤 요소가 CPU를 많이 점유하는지 확인할 수 있다</span>
 </p>
@@ -35,7 +35,7 @@ mermaid: true
 
 그러다가 지표가 갑자기 튀는 구간이 있으면 그곳을 확인해본다.
 
-![ProfilerExample](/assets/img/BeforeOpt.png)
+![ProfilerExample](/assets/img/unity-profiler/BeforeOpt.png)
 
 위 사진에서 주목한 요소는 Update.SriptRunBehaviourUpdate이다. 코드에서 실행되는 Update들이 모여있는 항목으로 각 Update들의 사용량을 볼 수 있다. 이를 통해서 FirearmController.Update()에서 시작한 콜스택을 따라가보면 사격처리에 관한 로직임을 알 수 있고, ShowDamageText 함수가 7.8%(3.23ms)임을 보인다. 데미지를 표시하는 오브젝트는 풀링을 사용하고 있었기 때문에 이상했다.
 
@@ -111,8 +111,8 @@ private void PreWarmPool()
 
 완벽히 똑같은 환경은 아니지만 최대한 비슷한 환경(처음으로 적을 맞힌 상황)에서 전과 후를 비교해보자
 
-![ProfilerExample](/assets/img/BeforeOpt.png)
-![ProfilerExample](/assets/img/AfterOpt.png)
+![ProfilerExample](/assets/img/unity-profiler/BeforeOpt.png)
+![ProfilerExample](/assets/img/unity-profiler/AfterOpt.png)
 
 
 이전의 ShowDamageText()는 3.23ms, 이후의 ShowDamageText()는 0.79ms로 의도한 방식으로 풀링이 동작하는것을 확인할 수 있었다.

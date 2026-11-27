@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Sprite casting"
 date: 2026-05-27 23:49:46 +0900
 description: ""
@@ -224,9 +224,9 @@ for (int Stripe = DrawStartX; Stripe < DrawEndX; Stripe++)
 
 ### 구현 사진
 
-![ProfilerExample](/assets/img/Sprite_1.png)
-![ProfilerExample](/assets/img/Sprite_2.png)
-![ProfilerExample](/assets/img/Sprite_3.png)
+![ProfilerExample](/assets/img/raycasting/Sprite_1.png)
+![ProfilerExample](/assets/img/raycasting/Sprite_2.png)
+![ProfilerExample](/assets/img/raycasting/Sprite_3.png)
 
 <br>
 

@@ -1,8 +1,8 @@
 ---
-title: "UE5 전략 패턴(Strategy Pattern)과 EditInlineNew / DefaultToInstanced"
+title: "UE5 Strategy 패턴과 EditInlineNew, DefaultToInstanced"
 date: 2026-08-21 18:55:23 +0900
-last_modified_at: 2026-11-27 09:55:00 +0900
-description: "아이템 사용 효과를 Strategy 패턴으로 추상화하면서, 언리얼의 EditInlineNew와 DefaultToInstanced 지정자로 에디터 작업성을 끌어올린 정리"
+last_modified_at: 2026-11-27 10:15:00 +0900
+description: ""
 categories: [Unreal Engine, Design Pattern] #[upper, lower]
 tags: [cpp, unreal, design_pattern, strategy, editinlinenew, defaulttoinstanced] #must be lower
 math: true
@@ -11,141 +11,115 @@ mermaid: true
 
 <br>
 
-> 이 글은 **2026-08-21**에 개인 Obsidian 학습 노트로 작성한 내용을 **2026-11-27**에 블로그 양식으로 다듬어 옮긴 글입니다.  
+> 이 글은 **2026-08-21**에 개인 Obsidian 학습 노트로 작성한 내용을 **2026-11-27**에 그대로 옮겨 게시한 글입니다.  
 > 원본 작성 커밋: [0821_수업 (2026-08-21) (`5025b66`)](https://github.com/Garagekeeper/UnrealWikiObsidian/commit/5025b66a35505139a632bb1b06e67f9f315082a7)
 {: .prompt-info }
 
-# 개요
-
-인벤토리 시스템을 만들다 보면 "체력 회복", "돈 추가", "무기 장착", "버프 부여"처럼 아이템마다 사용하는 동작이 전부 다르다. 이걸 `switch`문이나 `if-else`로 한곳에 몰아넣으면 아이템 종류가 늘 때마다 기존 코드를 계속 수정해야 한다.
-
-이럴 때 대표적인 해결책이 **전략 패턴(Strategy Pattern)**이며, 언리얼 엔진에서는 여기에 **`EditInlineNew`**와 **`DefaultToInstanced`** 지정자를 붙이면 에디터의 DataAsset 안에서 전략 객체를 바로 생성하고 수치까지 편집할 수 있다.
-
 <br>
+## 전략 패턴이란?
+Strategy(전략) 패턴은 디자인 패턴중 하나로, 런타임에 실행될 알고리즘을 정할 수 있도록 해준다. 객체에 사용될 전용 알고리즘을 만들고 그것을 상황에 맞춰서 수정하는 것이 아니라. 어떤 행동에 대한 유형을 나눠서 알고리즘들을 구현하고 런타임에 어떤 알고리즘을 사용할지 선택하여 알고리즘과 사용자간의 독립성을 유지해준다. 
 
-# 1. 전략 패턴(Strategy Pattern) 구조
 
-전략 패턴은 행동(알고리즘)을 별도의 전략 객체로 캡슐화해, 실행 시점에 전략을 교체할 수 있도록 **알고리즘과 사용자를 분리**하는 패턴이다.
+![strategy_pattern_uml](/assets/img/unreal/strategy/strategy_pattern_uml.webp)
 
-![Strategy Pattern UML](/assets/img/unreal/strategy_pattern_uml.webp)
-
-* **`StrategyInterface`**: 공통 행동 규약을 추상화 (`UItemAction`)
-* **`Strategy`**: 실제 행동을 구현한 파생 클래스 (`UItemAction_Money`, `UItemAction_Heal` 등)
-* **`Context`**: 전략 객체를 보유하고 실행을 위임 (`UUsableItemDataAsset`)
-* **`Client`**: Context를 통해 전략 실행을 요청 (인벤토리 컴포넌트)
-
-<br>
-
-# 2. 언리얼 C++로 전략 패턴 구현하기
-
-## Strategy 기반 클래스 (`UItemAction`)
+Strategy 패턴의 구성요소는 크게 `Client`, `Context`, `StrategyInterface`, `Strategy`의 4가지로 구성된다. `StrategyInterface`에서 어떤 기능을 추상화 시키고 `Strategy`에서 각 기능을 구현한다. `Context` 는 어떤 `Strategy` 실행할지 정하고 실행한다.  `Client`는 `Context`에 알고리즘 선택, 실행등을 요청한다. 실제로 이를 구현한 코드를 살펴보자.
 
 ```cpp
-// ItemAction.h
+
+ // 이 추상 클래스를 기반으로 데이터 에셋별 액션을 구현, Strategy 패턴에서 Strategy 인터페이스와 같은 역할
+ // 추상, BP가능, 넣으면서 생성하기(??), 이 클래스를 주소로 가지는 모든 UPROPERTY에 Instanced 속성을 기본적으로 부여(??)
+ //Instanced : 객체를 소유자의 하위 인스턴스로 취급(??)(디스크에 저장 가능 + DeepCopy 보장)
 UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)
 class UNREAL_CPP_API UItemAction : public UObject
 {
 	GENERATED_BODY()
-
+	
 public:
 	UFUNCTION(BlueprintNativeEvent, Category = "ItemAction")
 	void ExecuteAction(AActor* InInstigator, AActor* InTarget);
 
-	// UHT 제약: Abstract 클래스라도 BlueprintNativeEvent는 순수 가상(= 0)으로 둘 수 없어 빈 바디가 필요하다.
-	virtual void ExecuteAction_Implementation(AActor* InInstigator, AActor* InTarget) {}
+	// Abstract 클래스의 경우 BlueprintNativeEvent의 순수 가상함수는 불가능하기에 바디가 필요하다.
+	// UHT 의 제약
+	virtual void ExecuteAction_Implementation(AActor* InInstigator, AActor* InTarget) {};
+	
+	
 };
-```
 
-## 구체 전략 클래스 (`UItemAction_Money`)
 
-```cpp
-// ItemAction_Money.h
+...
+
+
+// 각 전략들을 구현한 파생 클래스
+//ItemAction_Money.h
 UCLASS()
 class UNREAL_CPP_API UItemAction_Money : public UItemAction
 {
 	GENERATED_BODY()
-
+	
 public:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money");
 	int32 Money = 100;
 
 public:
-	virtual void ExecuteAction_Implementation(AActor* InInstigator, AActor* InTarget) override;
+	virtual void ExecuteAction_Implementation(AActor* InInstigator, AActor* InTarget)override;
+	
 };
 
-// ItemAction_Money.cpp
+//ItemAction_Money.cpp
 void UItemAction_Money::ExecuteAction_Implementation(AActor* InInstigator, AActor* InTarget)
 {
 	if (IInventoryUserInterface* InvenUser = Cast<IInventoryUserInterface>(InTarget))
 	{
-		FCommandResult Res;
-		InvenUser->ExecuteInventoryCommand(FInventoryCommand::MakeMoney(Money), Res);
+		FCommandResult res;
+		InvenUser->ExecuteInventoryCommand(FInventoryCommand::MakeMoney(Money), res);
 	}
 	UE_LOG(LogTemp, Display, TEXT("돈 %d 추가하기"), Money);
 }
+
 ```
 
-## Context (`UUsableItemDataAsset`)와 사용처
-
 ```cpp
-// UsableItemDataAsset.h
+//전략을 사용하는 클래스 , Strategy 패턴에서의 Context역할
+//상황에 맞게 ItemAcion(전략)을 바꿔서 사용할 수 있다.
 UCLASS()
-class UNREAL_CPP_API UUsableItemDataAsset : public UMiscItemDataAsset
+class UNREAL_CPP_API UUsableItmeDataAsset : public UMiscItemDataAsset
 {
 	GENERATED_BODY()
-
-public:
-	// UItemAction의 DefaultToInstanced 덕분에 Instanced 지정자가 자동 적용된다.
+	
+public: 
+	// UItem의 UPROPERTY 설정으로 인해 에디터 인라인 생성 맟 직렬화 자동 보장
 	UPROPERTY(EditAnywhere, Category = "ItemData|Action")
-	TObjectPtr<UItemAction> ItemAction = nullptr;
+	TObjectPtr<UItemAction> ItemAciton = nullptr;	
 };
-```
 
-```cpp
-// 인벤토리 컴포넌트에서 아이템 사용 시
-if (Usable && Usable->ItemAction)
+...
+
+// 실제 사용시 클라이언트는 전략 내부의 코드 수정 없이
+// 전략을 변경해서 로직을 변경할 수 있다.
+if (Usable->ItemAciton)
 {
-	Usable->ItemAction->ExecuteAction(GetOwner(), GetOwner());
+	// 바꿀일 있으면 메소드 만들어서 바꾸기만 하면도미/
+	Usable->ItemAciton->ExecuteAction(GetOwner(), GetOwner());
 	UpdateSlotCount(InIndex, -1);
 }
+
 ```
 
-이제 새로운 아이템 효과가 필요해도 인벤토리 코드를 건드릴 필요 없이 `UItemAction`을 상속한 전략 클래스만 추가하면 된다.
+이런식으로 Unreal Engine에서 전략 패턴을 적용할 수 있다. 여기에 추가로 언리얼에서 전략패턴을 적용시킬때 유용한 기능이 있다. `UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)` 이 매크로를 사용하면 전략 패턴을 더욱 유용하게 사용할 수 있다. 뒤쪽 2개 키워드가 핵심인데 하나씩 살펴보자. 
 
-<br>
+## 전략 패턴에 도움을 주는 지정자
+### EditInlineNew
+먼저`EditInlineNew`의 경우 언리얼 엔진의 디테일 패널에서 새로운 UObject 인스턴스를 즉석에서 생성하고, 그 내부 프로퍼티를 펼쳐서 바로 편집할 수 있게 해준다. 기존의 방식은 디테일 패널에서 어떤 UObject를 추가하려면, 주로 BP를 만들어서 넣어줬다. 아래의 그림 역시 이미 만들어진 UObject를 넣는 형태이다.
 
-# 3. 핵심 지정자: `EditInlineNew`와 `DefaultToInstanced`
+![editinlinenew_before](/assets/img/unreal/strategy/editinlinenew_before.webp)
 
-위 코드의 `UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)`에서 언리얼 특유의 강력함이 나오는 부분이 바로 뒤쪽 두 지정자다.
 
-## `EditInlineNew`
+하지만 `EditInlineNew`를 적용한다면 별도의 BP를 만들지 않고 타입만 있다면 바로 UOnject Intance가 생성되고 내부 프로퍼티를 수정할 수 있게된다.
 
-기본적으로 언리얼 디테일 패널에서 `TObjectPtr<UObject>` 타입 프로퍼티에 값을 넣으려면, 콘텐츠 브라우저에 별도의 블루프린트/에셋을 미리 만들어 두고 그 참조를 연결해야 한다.
+![editinlinenew_after_1](/assets/img/unreal/strategy/editinlinenew_after_1.webp)
 
-![EditInlineNew 적용 전](/assets/img/unreal/editinlinenew_before.webp)
 
-하지만 클래스에 **`EditInlineNew`**를 붙이면, 별도의 에셋을 만들지 않아도 **디테일 패널 드롭다운에서 타입을 고르는 즉시 새로운 `UObject` 인스턴스가 인라인으로 생성되고, 내부 프로퍼티(`Money` 등)를 펼쳐서 바로 수정**할 수 있다.
+![editinlinenew_after_2](/assets/img/unreal/strategy/editinlinenew_after_2.webp)
 
-![EditInlineNew 적용 후 드롭다운](/assets/img/unreal/editinlinenew_after_1.webp)
-![EditInlineNew 적용 후 인라인 편집](/assets/img/unreal/editinlinenew_after_2.webp)
-
-## `DefaultToInstanced`
-
-인라인으로 생성한 `UObject`가 소유자(여기서는 DataAsset)의 **하위 서브오브젝트(Instanced)**로 직렬화·저장되고 복제 시 Deep Copy되려면, 원래는 해당 프로퍼티마다 `UPROPERTY(EditAnywhere, Instanced)`처럼 `Instanced`를 일일이 붙여줘야 한다.
-
-클래스 선언에 **`DefaultToInstanced`**를 붙여두면, **이 타입을 가리키는 모든 `UPROPERTY` 포인터 변수에 자동으로 `Instanced` 속성이 적용**되어 반복 작업과 누락 실수를 방지할 수 있다.
-
-| 지정자 | 역할 |
-|---|---|
-| `Abstract` | 기반 클래스 자체는 직접 인스턴스화되지 않도록 막음 |
-| `Blueprintable` | 필요 시 블루프린트에서도 새 전략 파생 클래스를 만들 수 있게 허용 |
-| `EditInlineNew` | 디테일 패널에서 별도 에셋 없이 즉석으로 인스턴스를 생성하고 프로퍼티 편집 가능 |
-| `DefaultToInstanced` | 이 클래스를 참조하는 모든 `UPROPERTY`에 `Instanced` 자동 적용 (소유자와 함께 직렬화 + Deep Copy) |
-
-<br>
-
-# 정리
-
-* 아이템 사용 효과처럼 변하는 로직은 `UObject` 기반 **전략 패턴**으로 분리하면 호출부와 데이터 에셋이 깔끔하게 유지된다.
-* `UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)` 조합을 사용하면 기획자나 개발자가 에디터의 DataAsset 안에서 전략 클래스를 골라 수치까지 바로 세팅할 수 있다.
-* `Abstract` 클래스에서 `BlueprintNativeEvent`를 선언할 때는 UHT 제약으로 인해 `_Implementation`에 빈 바디를 제공해야 한다.
+### DefaultToInstanced
+`DefaultToInstanced`는 수고를 덜어주는 지정자라고 볼 수 있겠다. 앞서 Instanced 지정자의 기능을 설명했는데, 사용하는 곳마다 이 지정자를 붙이는 일은 여간 귀찮은 것이 아니다. 그런 수고를 덜어주기 위해서 `DefaultToInstanced`가 등장한다. 이 지정자가 붙은 타입으로 선언되는 모든 포인터 변수에 자동으로 Instanced 를 붙여준다.

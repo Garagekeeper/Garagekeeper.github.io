@@ -1,4 +1,4 @@
-﻿---
+---
 title: "DDA와 RayCast"
 date: 2026-05-21 15:18:44 +0900
 description: ""
@@ -162,9 +162,9 @@ else           perpWallDist = (sideDistY - deltaDistY);
       if(drawEnd >= h)drawEnd = h - 1;
 ```
 
-![ProfilerExample](/assets/img/RayCastSample1.png)
-![ProfilerExample](/assets/img/RayCastSample2.png)
-![ProfilerExample](/assets/img/RayCastSample3.png)
+![ProfilerExample](/assets/img/raycasting/RayCastSample1.png)
+![ProfilerExample](/assets/img/raycasting/RayCastSample2.png)
+![ProfilerExample](/assets/img/raycasting/RayCastSample3.png)
 
 ## 구현 코드
 ```cpp

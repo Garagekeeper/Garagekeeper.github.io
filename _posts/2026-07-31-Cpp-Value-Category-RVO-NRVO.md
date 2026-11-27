@@ -1,8 +1,8 @@
 ---
-title: "C++ 값 카테고리(Value Category), 이동 시맨틱, 그리고 RVO / NRVO"
+title: "C++ Value Category, rvalue/lvalue, RVO, NRVO"
 date: 2026-07-31 18:24:30 +0900
-last_modified_at: 2026-11-27 09:55:00 +0900
-description: "lvalue·rvalue·xvalue·prvalue의 구분 기준과 std::move의 진짜 역할, 그리고 언리얼 TUniquePtr 반환 시 NRVO를 깨뜨리지 않는 방법까지 정리"
+last_modified_at: 2026-11-27 10:15:00 +0900
+description: ""
 categories: [Computer Science, Cpp] #[upper, lower]
 tags: [cpp, value_category, move_semantics, rvo, nrvo, unreal] #must be lower
 math: true
@@ -11,96 +11,96 @@ mermaid: true
 
 <br>
 
-> 이 글은 **2026-07-31 (RVO/NRVO 보강: 2026-08-12)**에 개인 Obsidian 학습 노트로 작성한 내용을 **2026-11-27**에 블로그 양식으로 다듬어 옮긴 글입니다.  
+> 이 글은 **2026-07-31 (RVO/NRVO: 2026-08-12)**에 개인 Obsidian 학습 노트로 작성한 내용을 **2026-11-27**에 그대로 옮겨 게시한 글입니다.  
 > 원본 작성 커밋: [0731수업 (2026-07-31) (`a4dda96`)](https://github.com/Garagekeeper/UnrealWikiObsidian/commit/a4dda96371dbbce3aba6014f1aa327fc6c9f69d9) · [0812_수업 / RVO·NRVO (2026-08-12) (`6ea6ac5`)](https://github.com/Garagekeeper/UnrealWikiObsidian/commit/6ea6ac50a6b15d76c8ae4eb9432bff07ee206114)
 {: .prompt-info }
 
-# 개요
+<br>
+# ValueCategory
 
-언리얼에서 `TUniquePtr`이나 `TArray` 같은 리소스를 다룰 때 `MoveTemp()`(C++의 `std::move`)를 언제 써야 하고, 언제는 오히려 쓰면 안 되는지 헷갈릴 때가 많다.
-이걸 정확히 이해하려면 C++11에서 정립된 **값 카테고리(Value Category)**, **이동 시맨틱(Move Semantics)**, 그리고 컴파일러의 반환값 최적화인 **RVO / NRVO**를 한 번에 묶어서 보는 게 가장 깔끔하다.
+![value_category_tree](/assets/img/unreal/value-category/value_category_tree.webp)
+
+
+C++11 부터 단순 lvalue, rvalue외에도 새로운 값의 개념이 추가 되었다. 이 카테코리는 `Identity` 와 `Movable` 이다. 여기서 Identity는 식별이 가능한가를 의미하는 속성인데 간단히 말하면 주소를 통해서 접근할 수 있는지를 말한다.  `Movable`은 해당 값을 안전하게 이동할 수 있는지의 여부를 묻는다. 조금 더 자세히 설명하면 값의 복사 없이 소유권을 안전하게 넘겨 줄 수 있는가
+
+
+![value_category_matrix](/assets/img/unreal/value-category/value_category_matrix.webp)
+
+
+## glvalue
+- 식별성이 있는 값들
+- 객체, 함수 등 메모리상에서 위치를 식별할 수 있는 값들
+
+## lvalue
+- 식별성이 있지만 이동을 할 수 없는 값들
+- 변수, 함수의 이름, 복합 대입 연산자, 전위 증감 연산자, 문자열 리터럴, 클래스 멤버 참조
+
+## rvalue
+- 이동을 할 수 있는 식들
+
+## prvalue
+  * 이동이 가능하지만 식별할 수 없는 식.
+  * 식이 끝나면 사라질 순수한 임시 값
+  * 문자열을 제외한 리터럴, 후위 연산자, 산술 연산자, 논리 연산자
+  * 주소 연산자 식, this, enum, 람다
+
+## xvalue
+- 식별도 가능하고, 이동도 가능한 표현식들
+- expiring value에서 따왔다고 하는데 말 그대로 만료되어가는 값을 의미한다
+- 그래서 해당 식이 끝난 후 표현식이 가리키던 주소로 가면 값이 존재할 수도 있고 없을 수도 있다.
+- rvalue 레퍼런스를 포함한 식들의 결과들에 사용 (우측값 참조를 반환하는 함수의 결과)
+- prvalue가 메모리에 올라간 상태의 표현식이 xvalue
+	- Data() 라는 표현식 자체는 prvalue
+	- Data().Print(); 여기서 Data()는 xvalue, why?  Print를 위해 메모리에 올려야 하니까
 
 <br>
 
-# 1. lvalue와 rvalue에서 Value Category로
+# rvalue, lvalue
+직관적인 이해는 표현식 (expression)의 왼쪽, 오른쪽에 있는 값을 의미한다. 하지만 이런 방식의 설명은 모든 경우를 대변하지 못한다. 
 
-흔히 `int a = 3;`에서 왼쪽에 있는 `a`가 `lvalue`, 오른쪽에 있는 `3`이 `rvalue`라고 직관적으로 설명하지만, 이것만으로는 현대 C++의 모든 표현식을 설명하기 어렵다.
+```cpp
+int a = 3;
+// 여기서 a는 lvalue, 3은 rvalue
+```
+## lvalue
+주소를 취할 수 있는 값 또는 메모리에 존재하는 값으로 표현식의 좌변과 우변 둘 다 위치할 수 있다. 레퍼런스는 좌측값에 대해서만 가능한데 이는 앞선 개념으로 설명할 수 있다. `&`을 통해서 레퍼런스를 하려면 원본이 어디 있는지 알아야한다. 하지만 rvalue의 경우 바로 사라질 값이기 떄문에 원본을 알 수 없어 불가능하다. 하지만 `const T&`의 경우는 **우측값 참조를 받을 수 있다.**
 
-C++11부터 값 카테고리는 두 가지 기준의 조합으로 정의된다.
+## rvalue
+주소를 취할 수 없는 값, 표현식을 지나면 사라질 값을 의미한다. rvalue는 표현식의 우변에만 위치할 수 있다. `&&`을 통해서 rvalue 레퍼런스를 사용할 수 있다. `MyObject&& obj`형태로 rvalue를 받을 수 있는데 여기서 obj 자체는 lvalue이다. 좌측값이지만 타입이 MyObject의 rvalue ref일 뿐이다. rvalue ref를 통해서 복사가 아니라 **이동**을 구현할 수 있다. 
+rvalue ref의 특징 중 하나는 임시 변수(객체)가 소멸하지 않도록 붙잡는다.
+## xvalue
+값 카테고리 중 하나로 
 
-* **Identity (식별성)**: 메모리 상의 위치를 식별할 수 있는가? (주소를 취할 수 있는가?)
-* **Movable (이동 가능성)**: 복사 없이 소유권(자원)을 안전하게 넘겨줄 수 있는가?
+## 이동
+복사는 원본과 복사본이 따로 존재한다. 복사 실행시 원본의 내용을 복사해서 새로운 대상에서 넘겨준다.
+하지만 이동의 경우 소유권을 넘겨 받는다. 곧 사라질 객체의 자원을 복사하지 않고 넘겨받는 방식. 기본 복사 생성자에서는 원본 객체의 주소를 복사본도 들고 있는 형태이다. 즉 2개의 객체가 같은 곳을 가리키는 방식이라 dangling pointer, double free 같은 문제가 발생할 수 있다. 
+이동 생성자의 경우 포인터를 복사 하는 것 까지는 같은데 원본의 포인터를 nullptr로 밀어야한다. 이러면 임시 객체가 사라질 때 원래 값이 존재 했던 메모리를 삭제할 수 없다. 임시 객체가 가졌던 소유권이 다른 객체로 이동된 경우라고 볼 수 있다.
+이동 대입 연산자의 경우도 동일하다.
 
-![Value Category 계층도](/assets/img/unreal/value_category_tree.webp)
-![Value Category 매트릭스](/assets/img/unreal/value_category_matrix.webp)
-
-| 카테고리 | Identity (식별 가능) | Movable (이동 가능) | 대표적인 예시 |
-|---|---|---|---|
-| **`lvalue`** | O | X | 이름 있는 변수, 함수 이름, 전위 증감(`++i`), 문자열 리터럴, 멤버 참조 |
-| **`xvalue`** | O | O | `std::move(x)`, 우측값 참조(`T&&`)를 반환하는 함수 호출, 임시 객체의 멤버 접근(`Data().Print()`) |
-| **`prvalue`** | X | O | 문자열을 제외한 리터럴(`3`, `true`), 후위 증감(`i++`), 산술/논리 연산 결과, `this`, 람다, 임시 객체 생성(`Data()`) |
-
-그리고 이 셋을 묶는 상위 카테고리가 두 개 더 있다.
-
-* **`glvalue`** (`lvalue` + `xvalue`): 식별성(Identity)이 있는 표현식
-* **`rvalue`** (`prvalue` + `xvalue`): 이동(Movable) 가능한 표현식
-
-<br>
-
-## `xvalue` (Expiring Value) 이해하기
-
-`xvalue`는 말 그대로 **만료되어 가는 값(expiring value)**이다.
-
-* 식별성(주소)은 있지만 곧 수명이 끝나므로 자원을 뺏어가도(이동해도) 안전하다.
-* 예를 들어 `Data()` 자체는 순수 임시 값인 `prvalue`지만, `Data().Print()`처럼 멤버 함수를 호출하려면 메모리에 실체화되어야 하므로 이때의 `Data()`는 `xvalue`가 된다.
+## std::move
+std::move는 lvalue를 rvalue로 캐스팅해주는 함수로 실제 객체를 이동 시키는 함수가 아님에 주의하자. 단지 이동이 가능한 상태로 만들어  줄뿐이다.
+정확한 설명은 객체를 xvalue로 캐스팅한다. xvalue에 관한 설명은 Value Category를 참고하자. xvalue가 되었기 때문에 복사 대신에 이동이 가능해진다.
 
 <br>
 
-# 2. 우측값 참조(`&&`), 이동(Move), 그리고 `std::move`
+# RVO(Return Value Optimization)
+컴파일러가 수행하는 반환값 최적화의 한 종류로 함수가 **임시객체**를 반환할때 복사/이동이 생략되고 함수를 호출한 객체의 스택 메모리에 반환값을 바로 생성하는 것을 의미한다. 
+원래는 반환값을 호출한 객체에 복사하는 과정이 있어야했는데 이를 줄여준다. C++17부터는 RVO가 의무적으로 적용된다.
 
-## 레퍼런스와 `&&`
-
-* 일반 레퍼런스(`T&`)는 주소를 알 수 있는 `lvalue`만 바인딩할 수 있다. (단, `const T&`는 예외적으로 `rvalue`도 받을 수 있다.)
-* 우측값 참조(`T&&`)는 `rvalue`를 바인딩해 임시 객체가 즉시 소멸하지 않도록 붙잡을 수 있다.
-* **주의**: `void Func(MyObject&& obj)`에서 매개변수 `obj`의 타입은 우측값 참조(`MyObject&&`)지만, **이름이 있으므로 `obj` 표현식 자체는 `lvalue`**다.
-
-## 복사 vs 이동
-
-* **복사(Copy)**: 원본과 별개로 새 메모리를 할당해 내용을 복제한다. (기본 얕은 복사로 포인터만 복사하면 두 객체가 같은 주소를 가리켜 Dangling Pointer나 Double Free가 발생한다.)
-* **이동(Move)**: 곧 사라질 객체의 내부 포인터(소유권)만 그대로 넘겨받고, **원본 객체의 포인터를 `nullptr`로 비워버린다.** 임시 객체가 소멸할 때 `nullptr`에 대해 해제하므로 원래 메모리가 안전하게 유지된다.
-
-## `std::move` / `MoveTemp`의 진짜 역할
-
-`std::move`(언리얼에서는 `MoveTemp`)는 **실제로 객체를 이동시키는 함수가 아니다.**
-단지 `lvalue`를 **`xvalue`로 캐스팅**해 줄 뿐이다. 캐스팅 결과 `rvalue`가 되었기 때문에 컴파일러가 복사 생성자 대신 **이동 생성자(또는 이동 대입 연산자)**를 선택할 수 있게 된다.
-
-<br>
-
-# 3. RVO와 NRVO
-
-함수에서 객체를 값으로 반환할 때 매번 복사가 일어난다면 비용이 클 것 같지만, C++ 컴파일러는 **반환값 최적화(Copy Elision)**를 수행한다.
-
-## RVO (Return Value Optimization)
-
-함수가 **이름 없는 임시 객체(`prvalue`)**를 반환할 때, 복사/이동 자체를 생략하고 **호출자의 스택 메모리에 반환 객체를 직접 생성**한다. **C++17부터는 RVO가 의무 적용**된다.
 
 ```cpp
 FVector GetPos()
 {
-	// RVO로 복사·이동 없이 호출자 스택에 바로 생성
-	return FVector(0.f, 0.f, 0.f);
+	// RVO로 인해서 복사/이동이 생략되어 호출자의 스택에 생성
+	return FVector(0,0,0);
 }
 ```
 
-## NRVO (Named Return Value Optimization)
+<br>
 
-함수가 **이름이 있는 지역 객체(`lvalue`)**를 반환할 때 복사/이동을 생략하고 호출자 위치에 직접 생성하는 최적화다.
-
-* RVO와 달리 의무 적용은 아니지만, 대부분의 현대 컴파일러가 지원하며 NRVO가 적용되지 않더라도 컴파일러가 자동으로 **복사 대신 이동을 우선 시도**한다.
-
-## 실수하기 쉬운 패턴: `return MoveTemp(LocalVar);`
-
-언리얼에서 `TUniquePtr`을 만들어 반환하는 팩토리 함수를 작성할 때, "유니크 포인터는 복사가 안 되니까 `MoveTemp`로 반환해야겠지?"라고 생각하기 쉽다.
+# NRVO(Named Return Value Optimization)
+컴파일러가 수행하는 반환값 최적화의 한 종류로 함수가 **지역객체**(주로 이름이 있는 객체)를 반환할때 복사/이동이 생략되고 함수를 호출한 객체의 스택 메모리에 반환값을 바로 생성하는 것을 의미한다.
+원래는 반환값을 호출한 객체에 복사하는 과정이 있어야했는데 이를 줄여준다. 조건을 충족한다고 무조건 적용되는 것은 아니고 적용이 안된경우 복사가 아니라 이동을 우선으로 적용해준다.
 
 ```cpp
 TUniquePtr<FMazeData> AMazeActor::MakeMazeData()
@@ -108,20 +108,8 @@ TUniquePtr<FMazeData> AMazeActor::MakeMazeData()
 	TUniquePtr<FMazeData> Maze = MakeUnique<FMazeData>();
 	Maze->MakeMaze(Width, Height, Seed, AlgoType);
 
-	// Good: Maze는 lvalue지만 NRVO를 시도하고, 실패해도 자동으로 이동한다.
+	// Maze 자체는 Lvalue이지만, NRVO를 시도해서 호출자 위치에 바로 생성하거나 실패시 이동시킴
+	// 여기서 std::move 혹은 MoveTemp()를 사용하면 NRVO의 이점을 활용하지 못함.
 	return Maze;
-
-	// Bad: MoveTemp를 쓰면 반환 표현식이 xvalue가 되어 NRVO가 막힌다!
-	// return MoveTemp(Maze);
 }
 ```
-
-`return Maze;`라고 쓰면 컴파일러가 먼저 NRVO(이동조차 없는 0-cost 생성)를 시도하고, NRVO 조건에 안 맞을 때만 이동을 수행한다. 반대로 `return MoveTemp(Maze);`를 명시하면 타입이 바뀌어 **NRVO 기회를 스스로 차단**하게 되므로 지역 변수 반환 시에는 `MoveTemp` / `std::move`를 붙이지 않는 것이 맞다.
-
-<br>
-
-# 정리
-
-* C++ 값 카테고리는 **Identity(식별성)**와 **Movable(이동 가능성)** 두 축으로 `lvalue`, `xvalue`, `prvalue`로 나뉜다.
-* `std::move` / `MoveTemp`는 실제로 메모리를 옮기는 것이 아니라 `lvalue`를 `xvalue`로 캐스팅해 이동 생성자가 선택되게 한다.
-* 임시 객체 반환(RVO, C++17 의무)과 지역 객체 반환(NRVO)은 컴파일러가 복사·이동 자체를 생략해 주므로, 지역 변수를 `return`할 때는 불필요하게 `MoveTemp()`로 감싸지 않는다.

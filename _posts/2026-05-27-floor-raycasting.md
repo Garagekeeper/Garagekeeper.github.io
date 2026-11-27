@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Floor RayCasting"
 date: 2026-05-27 23:49:46 +0900
 description: ""
@@ -107,9 +107,9 @@ x가 움직일때마다 이 값을 누적시키면 해당 지점이 월드좌표
 버퍼에 미리 바닥을 찍고 벽을 그리면 얼추 느낌이 나지만 정적이고, 체크무늬 등 여러 효과를 적용할 수 없다.
 
 ## 구현 결과
-![ProfilerExample](/assets/img/FloorCast1.png)
-![ProfilerExample](/assets/img/FloorCast2.png)
-![ProfilerExample](/assets/img/FloorCast3.png)
+![ProfilerExample](/assets/img/raycasting/FloorCast1.png)
+![ProfilerExample](/assets/img/raycasting/FloorCast2.png)
+![ProfilerExample](/assets/img/raycasting/FloorCast3.png)
 
 ## 구현 코드
 
