@@ -258,11 +258,11 @@ Kimodo 코드는 건드리지 않았다. 생성 스크립트를 감싸는 `kimod
 
 ### 선택지
 
-패널의 `Advanced > Text encoder` 드롭다운에서 고른다.
+패널의 `Advanced > Text encoder` 드롭다운에서 고른다. 각 컴퓨터 사양에 따라서 맞는 옵션을 고르면 된다. VRAM이 충분한 컴퓨터라면 Full GPU가 제일 빠르다
 
 | 옵션 | 특징 |
 |---|---|
-| Low memory (fast), 기본값 | RAM 적게, 가장 빠름, 원래와 미세한 차이 |
+| Low memory (fast), 기본값 | RAM 적게, 원래와 미세한 차이 |
 | Full model on CPU | 원래 방식(공식 권장 방식), RAM 약 15GB |
 | Full model on GPU / Auto | VRAM 16GB 이상 필요 |
 
@@ -271,7 +271,7 @@ Kimodo 코드는 건드리지 않았다. 생성 스크립트를 감싸는 `kimod
 <br>
 
 
-## 3-8. 배포
+## 3-3. 배포
 
 * Blueprint 프로젝트 : 소스 zip은 Visual Studio가 있어야 빌드된다. 1.1.0부터 빌드된 DLL이 든 `-Win64-UE5.8` zip을 따로 올리는데, BuildId가 맞는 UE 5.8에서만 열린다
 
