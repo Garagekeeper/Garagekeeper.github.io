@@ -16,14 +16,14 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# 1. 지난시간 실습
+## 1. 지난시간 실습
 MMC에서 크리티컬 판정은 영 좋지않은 결과를... 권장되지 않는 방향 MMC는 순수 계산 함수로 사용. 멀티플레이에서 예측과 동기화의 문제가 생길 수 있다.외부로 크리티컬 여부를 알릴 수 없다. **UGameplayEffectExecutionCalculation(ExecCalc)** 에서 판정하는 것이 정석 MMC는 단순 수치 계산만.
 
 
 <br>
 
 
-# 2. Execution
+## 2. Execution
 GAS에서 복잡한 연산을 처리하기 위한 기능. `UGameplayEffectExecutionCalculation` 를 상속받아서 코드를 작성한다. 
 MMC와는 달리 여러 어트리뷰트를 동시에 수정이 가능하고 **서버에서만** 실행되기 때문에 확률 상태등을 안전하게 사용할 수 있다. 
 모든 타입의 이펙트에 적용되는 것이 아니고 Instane, Periodic만 실행가능하다.
@@ -141,7 +141,7 @@ void UEC_StackDamage::Execute_Implementation(
 <br>
 
 
-# 3. Stacking
+## 3. Stacking
 
 ![gas_0918_stacking](/assets/img/unreal/gas/gas_0918_stacking.webp)
 
@@ -178,7 +178,7 @@ void UEC_StackDamage::Execute_Implementation(
 <br>
 
 
-# 4. Ability
+## 4. Ability
 ASC를 가진 액터가 할 수 있는 행동. Ability를 준다는 개념으로 접근해야 함. Ability를 Activate할 때 Cost와 Cooltime을 만족하는지 판단해서 진행함. 코스트는 어트리뷰트를 만들고, Cooldown의 경우에는 쿨타임 태그를 붙여주는 Duration 이펙트를 만들어서 사용
 
 
@@ -413,7 +413,7 @@ void ATestPlayerCharacter03::Activate()
 
 <br>
 
-# 2. GAS Ability (메타 어트리뷰트 연동)
+## 2. GAS Ability (메타 어트리뷰트 연동)
 CommitCheck에서 쿨다운과 코스트를 체크 하는데, 메타 어트리뷰트를 사용하는 경우에 제대로된 체크를 할 수 없다. 그러면 어떻게 하나요? -> 체크 코스트를 오버라이드 해서 쓰십시오.... 
 
 ```cpp
@@ -480,7 +480,7 @@ bool UGameplayAbility_Blink::CheckCost(const FGameplayAbilitySpecHandle Handle, 
 <br>
 
 
-# 3. UAbilityTask
+## 3. UAbilityTask
 비동기 명령처리를 위한 기능. 버튼 입력, 몽타주 재생 끝나는 시점 등
 ```cpp
 //UAbilityTask_ 시리즈가 엄청 많음
@@ -532,7 +532,7 @@ void ATestPlayerCharacter::OnSprintInputCompleted()
 <br>
 
 
-# 4. 미세팁
+## 4. 미세팁
 - 절대 어빌리티의 생성자에서는 정책을 결정해
 - PossessedBy는 여러번 실행될 수 있음
 - 여러 어빌리티를 사용할 때는 ID를 맞춰서 사용하자.
@@ -542,7 +542,7 @@ void ATestPlayerCharacter::OnSprintInputCompleted()
 
 <br>
 
-# 1. 지난시간 실습
+## 1. 지난시간 실습
 - 우리가 수동으로 넣어 준 Tag는 **Loose Gameplay Tag**
 	- `AddLooseGameplayTag()` / `RemoveLooseGameplayTag()`로 직접 관리
 	- Gameplay Effect가 부여하는 태그와 달리 수명 주기를 코드에서 직접 관리해야 함
@@ -551,14 +551,14 @@ void ATestPlayerCharacter::OnSprintInputCompleted()
 <br>
 
 
-# 2. GameplayCue
+## 2. GameplayCue
 GameplayCue는 Gameplay Effect의 결과를 **사운드, 파티클, 카메라 셰이크 같은 시각·청각 연출**로 표현하는 기능이다.
 
 
 ![gas_0922_cue_overview](/assets/img/unreal/gas/gas_0922_cue_overview.webp)
 
 
-## GameplayCueNotify 종류
+### GameplayCueNotify 종류
 - `GameplayCueNotify_Actor`
 	- 액터로 인스턴스화되므로 상태를 유지할 수 있음
 	- 루핑, 지연 처리, 커스텀 로직 등에 사용
@@ -572,7 +572,7 @@ GameplayCue는 Gameplay Effect의 결과를 **사운드, 파티클, 카메라 �
 ![gas_0922_cue_types](/assets/img/unreal/gas/gas_0922_cue_types.webp)
 
 
-## 주요 설정
+### 주요 설정
 - `Default Spawn Condition`
 	- 확률이나 로컬 컨트롤 여부 등 Cue가 생성될 조건을 설정
 - `Default Placement Info`
@@ -589,7 +589,7 @@ GameplayCue는 Gameplay Effect의 결과를 **사운드, 파티클, 카메라 �
 ![gas_0922_cue_settings](/assets/img/unreal/gas/gas_0922_cue_settings.webp)
 
 
-## 이번 실습에서 만든 Cue
+### 이번 실습에서 만든 Cue
 - `GameplayCue.Test.Hit`
 	- `GE_Test04_Damage`에서 사용
 	- `GCNS_Test04_Hit` 정적 Cue로 연결
@@ -605,9 +605,9 @@ GameplayCue는 Gameplay Effect의 결과를 **사운드, 파티클, 카메라 �
 <br>
 
 
-# 3. GameplayCue 적용 실습
+## 3. GameplayCue 적용 실습
 
-## 3-1. 범위 안의 후보 탐색
+### 3-1. 범위 안의 후보 탐색
 `SphereOverlapActors()`로 반경 안에 있는 액터를 먼저 수집한다.
 
 ```cpp
@@ -638,7 +638,7 @@ UKismetSystemLibrary::SphereOverlapActors(
 - 자기 자신과 Instigator는 검색 대상에서 제외
 - Overlap은 최종 피격 판정이 아니라 **검사할 후보를 좁히는 단계**
 
-## 3-2. Line Trace로 시야 확인
+### 3-2. Line Trace로 시야 확인
 Overlap된 후보까지 Line Trace를 발사하여 중간에 장애물이 있는지 확인한다.
 
 ```cpp
@@ -659,7 +659,7 @@ const bool bConfirmed =
 - 장애물에 먼저 맞았다면 공격 대상에서 제외
 - 성공한 선은 초록색, 실패한 선은 빨간색으로 그려 판정을 확인
 
-## 3-3. 대상의 ASC 찾기
+### 3-3. 대상의 ASC 찾기
 대상이 GAS를 사용하는 액터인지 `UAbilitySystemBlueprintLibrary`로 확인한다.
 
 ```cpp
@@ -675,7 +675,7 @@ if (!TargetASC)
 - ASC가 없는 액터에는 Gameplay Effect를 적용하지 않음
 - 대상 클래스에 직접 강하게 의존하지 않고 ASC 보유 여부로 처리 가능
 
-## 3-4. EffectContext에 충돌 정보 전달
+### 3-4. EffectContext에 충돌 정보 전달
 GameplayCue가 실제 충돌 위치와 방향을 사용하려면 `FHitResult`를 EffectContext에 넣어야 한다.
 
 ```cpp
@@ -694,7 +694,7 @@ EffectContextHandle.AddHitResult(HitResult, true);
 
 > Hit Cue를 정확한 충돌 지점에 생성하려면 `AddHitResult()`가 핵심이다. 이 정보가 없으면 Cue가 대상 액터의 피벗 위치 등을 기준으로 실행될 수 있다.
 
-## 3-5. Gameplay Effect Spec 생성 및 적용
+### 3-5. Gameplay Effect Spec 생성 및 적용
 
 ```cpp
 FGameplayEffectSpecHandle SpecHandle = TargetASC->MakeOutgoingSpec(
@@ -718,7 +718,7 @@ if (SpecHandle.IsValid())
 5. 대상 ASC에 Gameplay Effect 적용
 6. GE에 등록된 GameplayCue 태그에 대응하는 Cue 실행
 
-## 3-6. Debuff 적용
+### 3-6. Debuff 적용
 `TestDebuff()`는 지정한 `Target`에 Duration Gameplay Effect를 적용한다.
 
 - 단순 대상 지정이므로 Line Trace의 HitResult는 사용하지 않음
@@ -729,7 +729,7 @@ if (SpecHandle.IsValid())
 <br>
 
 
-# 4. 미세팁
+## 4. 미세팁
 - Overlap과 Trace의 역할을 분리
 	- Overlap으로 넓게 후보 수집
 	- Trace로 장애물과 실제 도달 여부 확인

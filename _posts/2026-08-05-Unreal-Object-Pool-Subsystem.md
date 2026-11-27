@@ -16,7 +16,7 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# 2. 오브젝트 풀링
+## 2. 오브젝트 풀링
 풀에 가용한 오브젝트가 없으면
 - 리턴 안하기
 - 생성하기
@@ -61,7 +61,7 @@ public:
 ![object_pool_settings_1](/assets/img/unreal/object-pool/object_pool_settings_1.webp)
 
 
-## 서브 시스템 만들기
+### 서브 시스템 만들기
 서브시스템은 만드는 순간 들어간다. (만드는 순간 적용된다는 말인듯)
 
 ```cpp
@@ -237,7 +237,7 @@ void UObjectPoolSubsystem::CreatePool(TSoftClassPtr<AActor> InActor)
 }
 ```
 
-## 실제 사용 예시
+### 실제 사용 예시
 ```cpp
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{   
@@ -259,13 +259,13 @@ void UObjectPoolSubsystem::CreatePool(TSoftClassPtr<AActor> InActor)
 
 <br>
 
-# 1.  지난시간 실습 풀이
-## 일반화된 오브젝트 풀 만들기
+## 1.  지난시간 실습 풀이
+### 일반화된 오브젝트 풀 만들기
 키를 `TSubClassOf<AActor>` 와 `UClass*`로 할때의 차이?
 사실 `TSubClassOf<AActor>` 자체가 `UClass`를 래핑하는 함수라 어떤걸 써도 동일하게 동작한다. 하지만, 컴파일 타임의 타입 안정성을 위해서 `TSubClassOf<AActor>`을 쓰도록 하자.
-## 2. 데이터 에셋을 통한 풀 시스템 구현
+### 2. 데이터 에셋을 통한 풀 시스템 구현
 
-### DataAsset 만들기
+#### DataAsset 만들기
 
 ```cpp
 #pragma once
@@ -342,7 +342,7 @@ public:
 - 최대크기에 상관하지 않고 생성
 - 가장 오래된 액터를 재사용
 
-### 데이터 에셋을 기반으로 풀 구조체 생성하기
+#### 데이터 에셋을 기반으로 풀 구조체 생성하기
 
 데이터 에셋을 통해서 풀링 정책을 정의했다면 이제 실제 사용을 할 차례다. 저번 시간에는 하나의 액터 타입을 위한 풀을 만들었다. 이번에는 여러 액터가 사용할 수 있도록 풀 서브시스템을 수정한다. 먼저 Pool의 역할을 하는 ReadyActors, ActiveActors를 구조체로 분리해서 타입마다 자신의 고유한 풀을 가질 수 있도록 설계했다.
 
@@ -474,7 +474,7 @@ void UObjectPoolSubsystem::CreatePool(const UObjectPoolDataAsset* LoadedDataAsse
 ```
 
 
-### 풀을 사용한 Spawn
+#### 풀을 사용한 Spawn
 
 풀의 로직은 지난 코드와 크게 다르지는 않지만 호출자가 소환할 액터를 전달하는 방식으로 변경 되었다. 소환할 액터를 전달하면 ReadyActor 즉 Pool에 가용한 자원이 있으면 Pool에서 받아오고 그렇지 않은 경우는 새롭게 생성하는게 저번시간의 방식이었다. 이번에는 정의한 풀링 정책을 기반으로 새롭게 액터를 생성한다. Pool의 크기가 설정한 최대 사이즈보다 작다면 그냥 새로 만들면 된다. 아래에서 이야기하는 정책들은 풀이 꽉 찼을때를 의미한다.
 
@@ -623,7 +623,7 @@ void UObjectPoolSubsystem::ReturnPool(AActor* InActor)
 ```
 
 
-### Warmup
+#### Warmup
 
 오브젝트 풀을 사용하면서 미리 풀에 액터를 채워놓지 않는다면 오브젝트 풀의 장점을 반만 사용하는 것이다. 오브젝트 풀은 반복적인 소환 삭제를 줄여서 메모리 파편화 혹은 성능의 개선을 기대하는데 미리 채워놓지 않으면 어느정도 풀이 채워지기 전까지는 풀의 역할을 하지 못한다. 탄막 게임을 예시로 들면 로딩 시에 액터를 미리 100개 풀에 채워 넣으면 로딩이 조금 오래 걸릴 지언정 게임에서 풀의 장점을 적극 활용하게 된다. 반면 풀을 미리 채워놓지 않는다면 적절한 액터의 개수가 되기까지 계속해서 새로 생성하게 되고 인게임 상에서 프레임 드랍의 원인이 될 수 있다. 게이머 입장에서 봐도 게임에서 프레임 드랍이 발생하는 것 보다는 로딩이 조금 더 걸리는 편이 낫다.
 우리가 만든 서브 시스템에서는 Initailize할때 Warmup을 할 수 없다는 것에 주의해야 한다. `ObjectPoolSubSystem`은 게임 인스턴스의 서브시스템이기 때문에 Initailize시점에 World가 없다. Actor를 소환하려면 World가 있어야하기 때문에 이 타이밍에는 할 수 없고 게임모드의 `BeginPlay()` 등에서 실행하자.
@@ -664,7 +664,7 @@ void UObjectPoolSubsystem::WarmUp(TSubclassOf<AActor> InClass)
 ```
 
 
-### Deinitialize
+#### Deinitialize
 데이터 에셋을 통해서 풀을 생성하고 warmup 하는 것도 중요하지만, 적절하게 삭제하는 것 또한 중요하다. 레벨이 바뀌거나 하는 경우에 사용하지 않는 풀들을 삭제해서 자원 사용을 줄여보자.
 
 ```cpp
@@ -713,7 +713,7 @@ void UObjectPoolSubsystem::ClearPool(TSubclassOf<AActor> InClass)
 }
 ```
 
-# 4. 기타 팁
+## 4. 기타 팁
 - rangefor 순회중 중간 내용 변경되면 터짐
 - UENUM() 을 BP에서도 사용하려면 타입은 uint8로 해주자
 	```cpp

@@ -16,7 +16,7 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# UHT (Unreal Header Tool)
+## UHT (Unreal Header Tool)
 UHT는 UObject 시스템을 위해서 코드를 파싱/생성하는 툴이다. 활용되는 과정은 다음과 같다.
 * UBT(Unreal Build Tool)이 UHT를 부르면 UHT는 헤더 파일을 돌면서 UCLASS() 같이 UObject와 관련한 메타데이터를 파싱하고 이와 관련된 구현 코드/매크로들을 생성해준다.
 * 그 뒤 UBT가 C++ 컴파일러를 호출해 실제 컴파일을 진행한다.
@@ -38,7 +38,7 @@ UHT가 생성한 코드들은 ~.generated.h 에 들어있다. AActor.h 등에서
 
 <br>
 
-# UPROPERTY
+## UPROPERTY
 UPROPERTY는 변수를 UObject시스템에 등록하기 위한(Reflection System) 매크로다. 프로젝트가 컴파일 될 때 UHT(Unreal Header Tool)가 이 매크로를 파싱해서 이 속성에 필요한 코드들을 생성해준다. 이 과정에서 UPROPERTY 자체는 공백으로 비워지지만 `.gen.cpp` 파일에서 구조체로 변수들을 저장하고 `.generated.h`에서 실제 클래스를 생성할 때 구조체를 넘긴다.
 
 ```cpp
@@ -95,7 +95,7 @@ public: \
 
 <br>
 
-# UFUNCTION
+## UFUNCTION
 UFUNCTION은 함수를 Reflection System에 등록하기 위한 매크로다.
 프고젝트가 컴파일 될 때 UHT(Unreal Header Tool)가 이 매크로를 파싱해서 이 함수에 필요한 코드들을 생성해준다. 이후에 UFUNCTION 자체는 비워지지만 `.generated.h`에 함수의 Specifier에 따라 `DECLARE_FUNCTION(execXXX)`, RPC 함수, 이벤트 함수 등의 코드가 생성된다.
 
@@ -116,7 +116,7 @@ DECLARE_FUNCTION(execTest_UFunction);
 //ProcessEvent를 이용해서 연결해줌
 ```
 
-## Keyword
+### Keyword
 * **BlueprintCallable**: cpp에서 작성한 코드를 BP에서 호출 가능
 * **BlueprintImplementableEvent**: cpp에서 선언만, BP에서 구현
 	* 커스텀 이벤트로 만들면 안되고 반드시 오버라이드에서 뽑아 써야함
@@ -137,7 +137,7 @@ DECLARE_FUNCTION(execTest_UFunction);
 <br>
 
 
-## UHT가 UFUNCTION의 정보를 저장 하는 법
+### UHT가 UFUNCTION의 정보를 저장 하는 법
 
 ```cpp
 //BlueprintImplementableEvent 키워드 함수의 생성코드
@@ -346,7 +346,7 @@ using FPackageDeferredRegistry = TDeferredRegistry<FPackageRegistrationInfo>;
 
 <br>
 
-## 실제 UFUCTION을 만드는 과정
+### 실제 UFUCTION을 만드는 과정
 
 ```cpp
 UClass* Z_Construct_UClass_ATestActor()
@@ -443,7 +443,7 @@ UFunction* Z_Construct_UFunction_ATestActor_Test_ImplementableFunc()
 ```
 
 
-## 요약
+### 요약
 `UFUNCTION`은 **함수를 Unreal Reflection System에 등록하기 위한 매크로**이다.
 
 컴파일 전에 UHT가 `UFUNCTION`을 분석하여 `generated.h`와 `gen.cpp`를 생성한다.
@@ -457,7 +457,7 @@ UFunction* Z_Construct_UFunction_ATestActor_Test_ImplementableFunc()
 
 <br>
 
-# USTRUCT
+## USTRUCT
 UE에서 구조체를 리플렉션 시스템에 등록시키기 위한 매크로. UHT(Unreal Header Tool)에 의해서 파싱되어 코드가 생성된다. 이코드들을 기반으로 리플렉션시스템에 구조체를 등록한다. 이때 리플렉션 시스템에 등록되는 것은 구조체 자체가 아니라 해당 구조체를 표현하는 UScripStruct이다. UScripStruct는 구조체의 크기, 프로퍼티, 메타데이터 등의 정보를 가지고 cpp 구조체 타입을 리플렉션 시스템에서 표현한다.
 
 따라서 구조체와 이를 표현하는 UScripStruct는 연관되어 있지만 서로 다른 객체다. 구조체는 실제 데이터를 저장하는 cpp 구조체이고, UScripStruct는 그 구조체를 표현하는 객체일뿐 데이터에 접근할 수 없다. USTRUCT()는 구조체를 UObject로 변환하거나 UObject를 상속시키는 매크로가 아니다. 여전히 일반 구조체이기 때문에 UObject를 대상으로하는 UnrealGC, 오브젝트 포인터 타입을 사용할 수 없다.
@@ -574,7 +574,7 @@ UScriptStruct* Z_Construct_UScriptStruct_FInventorySlot()
 
 <br>
 
-# StaticClass()
+## StaticClass()
 
 
 <br>
@@ -586,7 +586,7 @@ Uclass* 를 반환하는 함수. 컴파일 타임에 결정되는 클래스의 U
 
 <br>
 
-# GetClass()
+## GetClass()
 
 
 <br>

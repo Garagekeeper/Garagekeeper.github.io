@@ -16,17 +16,17 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# Smart Pointer in UE
+## Smart Pointer in UE
 C++11에 추가된 표준 스마트 포인터와 non-nullable shared pointer 역할의 Shared Reference가 구현되어 있다.
 
 
-# SmartPointer Library
+## SmartPointer Library
 TSharedPtr
 TWeakPtr
 TUniquePtr 
 TSharedRef
 
-## 팁
+### 팁
 TSharedPtr 생성은 `MakeShared`를 활용하자. new를 이용해 스마트 포인터를 생성하면 대상 포인터 따로, 제어블록을 따로 할당하기 떄문에 비효율 적이다. 반면 `MakeShared/MakeUnique` 사용시 한번에 할당을 해준다.  
 
 UE SmartPointer Library간의 형 변환은 전용 헬퍼 함수를 사용하자.
@@ -37,7 +37,7 @@ UE SmartPointer Library간의 형 변환은 전용 헬퍼 함수를 사용하자
 
 <br>
 
-# TShaerdPtr
+## TShaerdPtr
 `std::shared_ptr`를 UE에서 구현한 버전이다. 주의할 점은 `UObject System`에 의해서 관리되는 객체에는 사용할 수 없다.
 구현된 코드를 살펴보면 2가지 멤버 변수를 가지고 있다. TSharedPtr이 참조할 대상의 주소를 담을 포인터 변수와 참조카운트를 관리할 변수를 FSharedReferencer타입으로 들고 있다. 여기서 Mode는 ESPMode를 의미하며 Fast와 ThreadSafe가 존재한다.
 
@@ -151,7 +151,7 @@ TSharedPtr는 주의할 점이 있는데, 아래 생성자를 보면 알 수 있
 
 <br>
 
-# TWeakPtr
+## TWeakPtr
 `std::weak_ptr`을 UE에서 구현한 버전이다. 주의할 점은 `UObject System`에 의해서 관리되는 객체에는 사용할 수 없다.
 구현된 코드를 살펴보면 2가지 멤버 변수를 가지고 있다. TWeakPtr 참조할 대상의 주소를 담을 포인터 변수와 참조카운트를 관리할 변수를 FSharedReferencer타입으로 들고 있다. 여기서 Mode는 ESPMode를 의미하며 Fast와 ThreadSafe가 존재한다.
 
@@ -293,7 +293,7 @@ class FWeakReferencer
 
 <br>
 
-# TUniquePtr 
+## TUniquePtr 
 `std::unique_ptr`을 UE에서 구현한 버전이다. 주의할 점은 `UObject System`에 의해서 관리되는 객체에는 사용할 수 없다.
 
 `UniquePtr`은 다른 스마트 포인터들과는 달리 **유일한 소유권**을 부여할 때 사용된다. UE의 설명에 따르면 객체의 생명주기가 하나의 포인터에 의해서만 관리되기를 바랄때 사용한다. 소유한다는 개념이기 때문에 복사는 금지된다. 하지만 rvalue, lvalue에서 살펴보았던 `이동`은 가능하다. 이동은 소유권 자체가 옮겨가는 개념이라고 생각하면 이해가 쉽다. UE에서는 `MoveTemp()`를 통해서 이동이 가능하다.
@@ -317,7 +317,7 @@ class FWeakReferencer
 
 <br>
 
-# TSharedRef
+## TSharedRef
 TSharedRef은 UE에만 있는 스마트 포인터로 언제나 TSharedPtr로 변환될 수 있고 거의 동일한 기능을 하지만 **null이 불가능한 객체를 참조**해야한다. **참조한 오브젝트가 null이 아님을 보장**할때 사용한다.
 
 ```cpp

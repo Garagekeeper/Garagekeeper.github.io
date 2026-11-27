@@ -16,21 +16,21 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# 1.  미로 알고리즘
+## 1.  미로 알고리즘
 maze의 종류중 perfect maze가 있다. perfect maze란 사이클이 없고 모든 지점에 도달 가능한 미로를 말한다. 하지만 이런 미로는 게임에서 적절하지 않다, 걷는시간이 길어지기 때문에 지루할 수 있다. 그래서 Perfect maze에서 벽을 몇개 없에서 괜찮은 형태를 만들기도 한다.
 
-## Recursive Backtracking
+### Recursive Backtracking
 - 재귀 백트래킹
 - 복도가 긴 형태
 - 콜스택, 메모리 주의
 
-## Eller's Algorithm
+### Eller's Algorithm
 - 메모리에 최적화
 - 한 줄씩 만들어서 메모리를 적게 먹음
 - 위쪽 정보만 있으면 돼서 스트리밍이 가능
 	- 무한맵 이런거
 
-## Wilson Algorithm
+### Wilson Algorithm
 - 편향이 적은 미로
 	- 수학적으로 모든 미로가 나올 확률이 동등함
 - 리소스를 많이 먹긴함
@@ -329,7 +329,7 @@ void FMazeData::ShuffleArray(TArray<FCellData*>& InOutArray)
 }
 ```
 
-# 3 기타 팁
+## 3 기타 팁
 - 상속이 될 여지가 있는 일반 cpp 클래스의 경우는 소멸자를 반드시 virtual을 붙여야함
 - 그냥 const는 런타임 상수, constexpr은 컴파일타임 상수
 - CallInEditor는 뭐지요
@@ -349,8 +349,8 @@ void FMazeData::ShuffleArray(TArray<FCellData*>& InOutArray)
 
 <br>
 
-# 1.  지난시간 실습풀이
-## MazeActor를 통한 Maze생성
+## 1.  지난시간 실습풀이
+### MazeActor를 통한 Maze생성
 
 
 - 반환값은 복사가 아닌지 : 컴파일러단에서 최적화해줌 NRVO 
@@ -515,7 +515,7 @@ void AMazeActor::MakeCellHISM(const FCellData* InCell, const FVector& InLocation
 ```
 
 
-# 3 기타 팁
+## 3 기타 팁
 - NavMesh경우는 기본적으로 런타임에 수정이 안됨
 - Draw call batching, 같은 머터리얼을 사용하는 스태틱매시는 한번의 DrawCall
 	- 사실 이 용어는 Unity에서 많이 쓰는 것 같고
@@ -523,7 +523,7 @@ void AMazeActor::MakeCellHISM(const FCellData* InCell, const FVector& InLocation
 
 <br>
 
-# [ISM(Instanced Static Mesh Component)](https://dev.epicgames.com/documentation/unreal-engine/instanced-static-mesh-component-in-unreal-engine)
+## [ISM(Instanced Static Mesh Component)](https://dev.epicgames.com/documentation/unreal-engine/instanced-static-mesh-component-in-unreal-engine)
 UE에서 StaticMesh의 최적화를 위해서 제공하는 컴포넌트로 반복되는 Static mesh의 최적화를 담당해준다. 조금 더 정확히 말하면 동일한 스태틱 메시의 Draw Call을 하나로 합쳐준다(원문에 따르면 하나의 액터에서 중복되는 스태틱 메시를 최적화 해준다.) 
 사용하는 방법은 액터에 ISM을 추가하고 반복될 메시를 등록한 다음,  `AddInstance`를 통해서 원하는 회전과 위치에 원하는 만큼 배치할 수 있다. 또한 LOD, Culling과 관련한 설정도 가능하다.
 
@@ -534,7 +534,7 @@ ISM은 Culling과 관련한 단점이 있는데, 바로 내부 Instance중에서
 
 <br>
 
-# [HISM(Hierarchical Instanced Static Mesh)](https://dev.epicgames.com/documentation/unreal-engine/instanced-static-mesh-component-in-unreal-engine)
+## [HISM(Hierarchical Instanced Static Mesh)](https://dev.epicgames.com/documentation/unreal-engine/instanced-static-mesh-component-in-unreal-engine)
 
 ISM의 Culling 문제를 해결하기 위해서 도입. 인스턴스를 클러스터(공간 기준)로 나누어 계층 구조로 관리한다. 따라서 카메라 밖에 있는 클러스터는 Culling해 조금 더 효율적으로 사용할 수 있게 되었다. LOD또한 인스턴스 단위로 적용이 가능해졌다. 넓은 구역에 퍼진 메시 (숲, 바위 등)
 
@@ -558,7 +558,7 @@ ISM의 Culling 문제를 해결하기 위해서 도입. 인스턴스를 클러�
 
 <br>
 
-# ENUM_CLASS_FLAGS()
+## ENUM_CLASS_FLAGS()
 해당 열거형을 위한 비트연산을 정의해준다. (편하다)
 
 ```cpp
@@ -575,6 +575,6 @@ ISM의 Culling 문제를 해결하기 위해서 도입. 인스턴스를 클러�
 
 <br>
 
-# RandomStream
+## RandomStream
 Native, BP에서 반복적으로 난수를 생성할 수 있는 함수. `RandRange`등 다양한 형태의 난수를 지원 해준다.
 `RandomStream.GenerateNewSeed()`을 통해서 새로운 시드를 생성할 수있고`RandomStream.Initialize(InSeed)`를 통해서 원하는 시드를 직접 지정해 줄 수도 있다.

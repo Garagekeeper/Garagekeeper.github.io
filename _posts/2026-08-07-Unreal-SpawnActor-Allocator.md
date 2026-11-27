@@ -16,7 +16,7 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# SpawnActor\<T\>,SpawnActor()
+## SpawnActor\<T\>,SpawnActor()
 
 `SpawnActor<T>`는 UE에서 제공하는 템플릿 함수로 내부에서 `SpawnActor()`를 호출한다. `SpawnActor<T>()`로 액터를 생성한 경우 생성 여부와 상관 없이
 반환된 액터의 포인터가 T 타입으로 캐스팅되는지 확인한다. **Casting이 되지 않는경우 Assert가 발생한다!** Spawn을 타고 들어가다보면 실제 메모리를 할당하는 부분을 볼 수 있는데 조건이 맞으면 `PersistentLinearAllocator`라는 클래스를 사용해서 할당을 진행하고 조건이 맞지 않으면 `FMemory::Malloc()`을 통해서 동적 할당을 진행한다. 자세한 내용은 Persistent Linear Allocator을 살펴보자.
@@ -167,10 +167,10 @@ UObjectBase* FUObjectAllocator::AllocateUObject(int32 Size, int32 Alignment, boo
 
 <br>
 
-# Linear Allocator
+## Linear Allocator
 `A more efficient LinearAllocator than [UE::FLinearBlockAllocator](API\Runtime\Core\FLinearBlockAllocator), but one tuned for global use for Unreal's persistent core and engine allocations.` UE에서 만든 효율적인 선형 생성자로 오랫동안 유지되는 메모리 할당을 위해 최적화 되었다고 한다.
 
-# 개념
+## 개념
 이름 그대로 메모리를 선형으로 할당한다. 시작 주소와 할당이 끝난 지점의 주소만 알고 있으면 된다. 또한 메모리를 할당하려면 그냥 이전의 CurrentoffSet을 할당된 메모리의 시작 주소로 하고, 할당 사이즈만큼 오프셋을 뒤로 보내면 할당이 종료된다. 단순히 포인터 연산만 하기 때문에 `O(1)`의 시간 복잡도를 가진다. 하지만 개별적인 해제가 불가능하고 전체를 한번에 비워야하는 단점이 있다.
 
 ![linear_allocator_1](/assets/img/unreal/allocator/linear_allocator_1.webp)
@@ -181,5 +181,5 @@ UObjectBase* FUObjectAllocator::AllocateUObject(int32 Size, int32 Alignment, boo
 
 <br>
 
-# Persistent Linear Allocator
+## Persistent Linear Allocator
 Linear Allocator의 파생 클래스, Linear와 유사하게 동작하지만 메모리를 오래 유지해야 할 때 사용한다.

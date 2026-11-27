@@ -16,7 +16,7 @@ mermaid: true
 {: .prompt-info }
 
 <br>
-# 1.  GAS(Game Ability System)의 개념
+## 1.  GAS(Game Ability System)의 개념
 게임의 스킬 능력과 관련한 플러그인 포트나이트에서 사용하던걸 플러그인으로 도입 버프/디버프 스탯등을 편리하게. 데이터 기반이기 때문에 편하고 멀티플레이도 완벽 지원.
 단점이라면 배울게 좀 많다?
 
@@ -41,7 +41,7 @@ Game.Buff.Heal 이런식인데 문자열이라 실수하기가 쉬움
 
 <br>
 
-# 2. GAS의 사용 예제
+## 2. GAS의 사용 예제
 
 ```cpp
 #include "AbilitySystemInterface.h"
@@ -209,8 +209,8 @@ UStatAttributeSet::UStatAttributeSet()
 <br>
 
 
-# 3. GAS Debug
-## 1. `'` 
+## 3. GAS Debug
+### 1. `'` 
 작은 따옴표(어퍼스트로피)를 누르면 다음과 같은 화면이 나온다. 여기서 넘버 패드의 3을 누르면 GAS와 관련한 디버깅을 할 수 있다.(근데 넘버 패드 없으면 어캄? `showdebug abilitysystem` 쓰셈) 단 이 방법은 Pawn이상만 (컨트롤러가 있는 애들만) 잡아줌. 한 놈만 자세히 볼 때
 
 ![gas_0915_debug_1](/assets/img/unreal/gas/gas_0915_debug_1.webp)
@@ -218,14 +218,14 @@ UStatAttributeSet::UStatAttributeSet()
 ![gas_0915_debug_2](/assets/img/unreal/gas/gas_0915_debug_2.webp)
 
 
-## 2. `AbilitySystem.DebugAttribute [AttributeName] [AttributeName] ... `
+### 2. `AbilitySystem.DebugAttribute [AttributeName] [AttributeName] ... `
 
 특정 특성을 계속 보고 싶을 때
 
 ![gas_0915_debug_attr](/assets/img/unreal/gas/gas_0915_debug_attr.webp)
 
 
-## 3. ShowDebug AbilitySystem
+### 3. ShowDebug AbilitySystem
 PageUp/Down으로 대상 변경 가능. 캐릭터를 쉽게 돌아가며서 보고 싶을 때
 
 ![gas_0915_showdebug](/assets/img/unreal/gas/gas_0915_showdebug.webp)
@@ -233,22 +233,22 @@ PageUp/Down으로 대상 변경 가능. 캐릭터를 쉽게 돌아가며서 보�
 
 <br>
 
-# 4. FGameplayAttributeData
+## 4. FGameplayAttributeData
 - BaseValue : 버프가 꺼지면 돌아갈 기본 값 (순수 기본 스탯, 영구적인 변화)
 - CurrentValue : 각종 버프같은게 최종 적용된 값
 
 <br>
 
-# 2. GAS Effect
+## 2. GAS Effect
 
-## 2.1 생성법
+### 2.1 생성법
 
 ![gas_0916_ge_create_1](/assets/img/unreal/gas/gas_0916_ge_create_1.webp)
 
 ![gas_0916_ge_create_2](/assets/img/unreal/gas/gas_0916_ge_create_2.webp)
 
 
-## 2.2 설정창
+### 2.2 설정창
 
 
 ![gas_0916_ge_panel](/assets/img/unreal/gas/gas_0916_ge_panel.webp)
@@ -266,7 +266,7 @@ PageUp/Down으로 대상 변경 가능. 캐릭터를 쉽게 돌아가며서 보�
 ![gas_0916_ge_modifier](/assets/img/unreal/gas/gas_0916_ge_modifier.webp)
 
 
-## 2.3 이펙트 적용
+### 2.3 이펙트 적용
 ```cpp
 void ATest02_1::ApplyGameplayEffect()
 {
@@ -306,7 +306,7 @@ void ATest02_1::ApplyGameplayEffect()
 <br>
 
 
-# 3. Meta Attribute
+## 3. Meta Attribute
 영구적으로 저장되는 어트리뷰트가 아니고 연산 중간에 임시로 값을 가지는 어트리뷰트를 의미한다. 가장 대표적인 예시로 Damge가 있다. 이 경우의 장점은 Damage의 계산과 실제 Health 변경이 분리되고, 모든 피해를 한 곳에서 처리할 수 있다. 이 두가지가 합쳐져서 생기는 장점은 내 생각에에 일단 계산식의 유지보수 및 기획 변경이 간편해지는 것 같다.
 ```cpp
 void UStatAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
@@ -355,8 +355,8 @@ void UStatAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallba
 
 <br>
 
-# 2. Effect 탐구하기
-## 2.1 커브 테이블
+## 2. Effect 탐구하기
+### 2.1 커브 테이블
 
 ![gas_0917_curve_1](/assets/img/unreal/gas/gas_0917_curve_1.webp)
 
@@ -383,7 +383,7 @@ void UStatAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallba
 	
 ![gas_0917_curve_composite](/assets/img/unreal/gas/gas_0917_curve_composite.webp)
 
-## 2.2 Duration
+### 2.2 Duration
  - Periodic Inhibition Policy
 	 - 태그, 요구 조건 등의 이유로 Periodic GE Inhibited 상태가 되었다가 해제될 때
 		 - NeverReset : 그냥 하던대로
@@ -395,7 +395,7 @@ void UStatAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallba
 
  - Max Duration Magnitude
 	 - GE가 가질 수 있는 최대 지속시간
-## 2.3 Component
+### 2.3 Component
 GE의 적용 조건을 검사하는 모든 Component가 허용해야 GameplayEffect 전체가 적용된다. 하나라도 `CanGameplayEffectApply()`에서 `false`를 반환하면 GE 적용이 차단된다.
 - Immunity
 	- 어떤 대상을 변경하는 이펙트를 무시할 수 있음(면역)
@@ -410,7 +410,7 @@ GE의 적용 조건을 검사하는 모든 Component가 허용해야 GameplayEff
 ![gas_0917_chance](/assets/img/unreal/gas/gas_0917_chance.webp)
 
 
-## 2.4 Modifier
+### 2.4 Modifier
 - Attribute Based
 	- 특정 어트리뷰트를 기반으로 타겟 어트리뷰트 변경
 	- 아래의 예시는 공격력 어트리뷰트의 1.5배를 Damage 어트리뷰트에 적용
@@ -525,7 +525,7 @@ void ATest02_3::ApplyGameplayEffect()
 <br>
 
 
-# 3. GamePlayTag
+## 3. GamePlayTag
 
 계층적으로 사용가능한 태그, 나중에 배우면 엄청 유용할 것이라고 함.
 프로젝트 세팅 -> GameplayTag -> Add new Gameplay tag source를 통해서 새로운 소스 이름.ini 파일을 만들어 구분해서 사용가능
@@ -539,5 +539,5 @@ Manage Gameplay Tags에서 소스를 선택하고 X.Y.Z형태로 태그를 추�
 
 <br>
 
-# 4. 미세 팁
+## 4. 미세 팁
 `GetInstigator()`는 인스티게이터를 지정해주지 않으면 nullptr 반환
