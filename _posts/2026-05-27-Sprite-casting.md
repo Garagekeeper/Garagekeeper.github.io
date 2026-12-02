@@ -2,8 +2,8 @@
 title: "Sprite casting"
 date: 2026-05-27 23:49:46 +0900
 description: ""
-categories: [Computer Science, Graphics] #[upper, lower]
-tags: [graphics, raycast] #must be lower
+categories: [Computer Science, Graphics, D1Project] #[upper, lower]
+tags: [graphics, raycast, ProjectD1] #must be lower
 math: true
 mermaid: true
 ---
